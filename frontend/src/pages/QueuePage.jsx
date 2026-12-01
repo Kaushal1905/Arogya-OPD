@@ -117,7 +117,7 @@ const QueuePage = () => {
           )}
 
           {/* ── Patient Details Section ── */}
-          <div style={s.card}>
+          <div className="arogya-card" style={s.card}>
             <h3 style={s.sectionTitle}>🔍 Patient Details Lookup</h3>
             <form onSubmit={handlePatientSearch} style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               <input
@@ -193,9 +193,9 @@ const QueuePage = () => {
             )}
           </div>
 
-          <div style={s.layout}>
+          <div className="arogya-queue-layout">
             {/* Add to Queue */}
-            <div style={s.card}>
+            <div className="arogya-card" style={s.card}>
               <h3 style={s.sectionTitle}>➕ Add Patient to Queue</h3>
               <form onSubmit={handleAdd} style={s.form}>
                 <label style={s.label}>Patient ID</label>
@@ -214,8 +214,8 @@ const QueuePage = () => {
             </div>
 
             {/* Queue List */}
-            <div style={s.card}>
-              <div style={s.queueHeader}>
+            <div className="arogya-card" style={s.card}>
+              <div style={{ ...s.queueHeader, flexWrap: "wrap", gap: "10px" }}>
                 <h3 style={s.sectionTitle}>📋 Current Queue ({queue.length})</h3>
                 <button style={s.nextBtn} onClick={handleCallNext} disabled={queue.length === 0}>
                   Call Next ▶

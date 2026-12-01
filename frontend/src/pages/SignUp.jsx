@@ -68,8 +68,8 @@ const SignUp = () => {
     };
 
     return (
-        <div style={s.page}>
-            <div style={s.card}>
+        <div className="arogya-auth-page">
+            <div className="arogya-auth-card" style={{ maxWidth: "460px" }}>
                 <div style={s.logo}>🏥</div>
                 <h1 style={s.title}>Create Account</h1>
                 <p style={s.subtitle}>Sign up for Arogya — Smart OPD System</p>
@@ -89,7 +89,7 @@ const SignUp = () => {
                         style={s.input}
                     />
 
-                    <div style={s.row}>
+                    <div className="arogya-grid-2" style={{ gap: "12px", marginBottom: "4px" }}>
                         <div style={s.col}>
                             <label style={s.label}>Username *</label>
                             <input
@@ -118,7 +118,7 @@ const SignUp = () => {
                         </div>
                     </div>
 
-                    <div style={s.row}>
+                    <div className="arogya-grid-2" style={{ gap: "12px", marginBottom: "4px" }}>
                         <div style={s.col}>
                             <label style={s.label}>Email Address</label>
                             <input

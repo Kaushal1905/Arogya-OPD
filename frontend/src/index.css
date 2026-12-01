@@ -19,3 +19,184 @@ button {
 input, select, textarea {
   font-family: inherit;
 }
+
+/* ── Responsive Navbar ───────────────────────────────────────── */
+.arogya-nav {
+  background: #1a73e8;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.arogya-nav-bar {
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.arogya-nav-links {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.arogya-nav-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.arogya-nav-mobile {
+  display: none;
+}
+
+/* ── Shared Responsive Grids & Containers ────────────────────── */
+.arogya-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.arogya-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.arogya-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.arogya-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.arogya-queue-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.arogya-search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.arogya-auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+  padding: 24px 16px;
+}
+
+.arogya-auth-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px 36px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+/* ── Tablet Breakpoint (<= 860px) ────────────────────────────── */
+@media (max-width: 860px) {
+  .arogya-queue-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Mobile Breakpoint (<= 768px) ────────────────────────────── */
+@media (max-width: 768px) {
+  .arogya-nav-bar {
+    padding: 0 16px;
+  }
+
+  .arogya-nav-links {
+    display: none;
+  }
+
+  .arogya-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arogya-nav-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    background: #1565c0;
+  }
+
+  .arogya-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .arogya-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .arogya-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .arogya-search-row {
+    flex-wrap: wrap;
+  }
+
+  .arogya-search-row input {
+    min-width: 100%;
+  }
+
+  .arogya-card {
+    padding: 18px 16px !important;
+  }
+
+  .arogya-emergency-header {
+    padding: 14px 16px !important;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .arogya-emergency-content {
+    padding: 20px 14px !important;
+  }
+}
+
+/* ── Small Mobile Breakpoint (<= 480px) ──────────────────────── */
+@media (max-width: 480px) {
+  .arogya-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .arogya-auth-card {
+    padding: 28px 20px;
+  }
+
+  .arogya-btn-row {
+    flex-direction: column;
+  }
+}

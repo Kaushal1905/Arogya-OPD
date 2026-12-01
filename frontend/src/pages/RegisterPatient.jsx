@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerPatient } from "../services/patientService";
-import { addToQueue } from "../services/queueService";
 import Navbar from "../components/Navbar";
 
 const RegisterPatient = () => {
@@ -38,22 +37,15 @@ const RegisterPatient = () => {
     try {
       const data = new FormData();
       Object.entries(formData).forEach(([key, val]) => {
-        if (key !== "priority") data.append(key, val);
+        data.append(key, val);
       });
       if (fingerprintFile) data.append("fingerprint", fingerprintFile);
 
-      // 1. Register the patient
+      // Register patient (backend automatically adds them to the MongoDB OPD queue)
       const response = await registerPatient(data);
       setSuccessData(response);
-
-      // 2. Auto-add patient directly to the OPD Queue
-      try {
-        const patientId = response.patient_id || response.id;
-        const patientName = response.full_name || formData.full_name;
-        const qRes = await addToQueue(patientId, patientName, formData.priority || "normal");
-        setQueueData(qRes.data || qRes);
-      } catch (qErr) {
-        console.warn("Patient registered but queue addition had an issue:", qErr);
+      if (response?.queue) {
+        setQueueData(response.queue);
       }
     } catch (err) {
       setError(err.response?.data?.error || err.message || "Registration failed.");
@@ -67,7 +59,7 @@ const RegisterPatient = () => {
       <>
         <Navbar />
         <div style={s.page}>
-          <div style={s.successCard}>
+          <div className="arogya-card" style={s.successCard}>
             <div style={{ fontSize: "3rem" }}>✅</div>
             <h2 style={s.successTitle}>Patient Registered & Queued!</h2>
             <div style={s.infoRow}><span style={s.infoLabel}>Patient ID</span><span style={s.infoValue}>{successData.patient_id}</span></div>
@@ -90,7 +82,7 @@ const RegisterPatient = () => {
               </>
             )}
 
-            <div style={s.btnRow}>
+            <div className="arogya-btn-row" style={s.btnRow}>
               <button style={s.btn} onClick={() => navigate("/queue")}>View in Queue</button>
               <button style={{ ...s.btn, background: "#48bb78" }} onClick={() => {
                 setSuccessData(null);
@@ -112,14 +104,14 @@ const RegisterPatient = () => {
     <>
       <Navbar />
       <div style={s.page}>
-        <div style={s.card}>
+        <div className="arogya-card" style={s.card}>
           <h2 style={s.pageTitle}>🏥 Patient Registration</h2>
           {error && <div style={s.error}>{error}</div>}
 
           <form onSubmit={handleSubmit}>
             <div style={s.section}>
               <h3 style={s.sectionTitle}>Personal Information</h3>
-              <div style={s.grid}>
+              <div className="arogya-grid-2">
                 <div style={s.fieldWrap}>
                   <label style={s.label}>Full Name *</label>
                   <input style={s.input} name="full_name" placeholder="Full Name" required value={formData.full_name} onChange={handleChange} />
@@ -151,7 +143,7 @@ const RegisterPatient = () => {
 
             <div style={s.section}>
               <h3 style={s.sectionTitle}>Queue & Priority</h3>
-              <div style={s.grid}>
+              <div className="arogya-grid-2">
                 <div style={s.fieldWrap}>
                   <label style={s.label}>OPD Queue Priority *</label>
                   <select style={s.input} name="priority" value={formData.priority} onChange={handleChange}>
@@ -164,7 +156,7 @@ const RegisterPatient = () => {
 
             <div style={s.section}>
               <h3 style={s.sectionTitle}>Contact Details</h3>
-              <div style={s.grid}>
+              <div className="arogya-grid-2">
                 <div style={s.fieldWrap}>
                   <label style={s.label}>Contact Number *</label>
                   <input style={s.input} name="contact_number" placeholder="10-digit number" required value={formData.contact_number} onChange={handleChange} />

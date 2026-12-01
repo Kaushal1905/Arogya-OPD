@@ -65,9 +65,9 @@ const DoctorDashboard = () => {
           <h2 style={s.pageTitle}>Doctor Dashboard</h2>
 
           {/* Search */}
-          <div style={s.card}>
+          <div className="arogya-card" style={s.card}>
             <h3 style={s.sectionTitle}>🔍 Find Patient</h3>
-            <div style={s.searchRow}>
+            <div className="arogya-search-row" style={{ marginBottom: 0 }}>
               <input
                 style={s.input}
                 type="text"
@@ -85,9 +85,9 @@ const DoctorDashboard = () => {
 
           {/* Patient Info */}
           {patient && (
-            <div style={s.card}>
+            <div className="arogya-card" style={s.card}>
               <h3 style={s.sectionTitle}>👤 Patient Details</h3>
-              <div style={s.infoGrid}>
+              <div className="arogya-grid-3">
                 {[
                   ["Patient ID", patient.patient_id],
                   ["Name", patient.full_name],
@@ -112,10 +112,10 @@ const DoctorDashboard = () => {
 
           {/* Add Record */}
           {patient && (
-            <div style={s.card}>
+            <div className="arogya-card" style={s.card}>
               <h3 style={s.sectionTitle}>📋 Add Consultation Record</h3>
               {success && <div style={s.successMsg}>{success}</div>}
-              <div style={s.formGrid}>
+              <div className="arogya-grid-2">
                 <div style={s.fieldWrap}>
                   <label style={s.label}>Symptoms *</label>
                   <textarea style={s.textarea} name="symptoms" placeholder="Describe symptoms…" value={form.symptoms} onChange={handleChange} />

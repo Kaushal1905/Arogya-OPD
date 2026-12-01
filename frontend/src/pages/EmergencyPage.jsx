@@ -317,7 +317,7 @@ const EmergencyPage = () => {
 
       <div style={s.page}>
         {/* Header */}
-        <div style={s.header}>
+        <div className="arogya-emergency-header" style={s.header}>
           <h1 style={s.headerTitle}>
             <span style={{ animation: "pulse 1.5s infinite" }}>🚨</span>
             Emergency Patient Identification
@@ -325,7 +325,7 @@ const EmergencyPage = () => {
           <button style={s.backBtn} onClick={() => navigate(-1)}>← Back</button>
         </div>
 
-        <div style={s.content}>
+        <div className="arogya-emergency-content" style={s.content}>
           {/* Alert Banner */}
           <div style={s.alertBanner}>
             <span style={{ fontSize: "1.4rem", flexShrink: 0 }}>⚠️</span>
@@ -337,7 +337,7 @@ const EmergencyPage = () => {
           </div>
 
           {/* Upload Card */}
-          <div style={s.card}>
+          <div className="arogya-card" style={s.card}>
             <h2 style={s.cardTitle}>🖐 Upload Fingerprint Image</h2>
 
             {!file ? (

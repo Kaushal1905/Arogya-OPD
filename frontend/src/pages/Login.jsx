@@ -89,8 +89,8 @@ const Login = () => {
   };
 
   return (
-    <div style={s.page}>
-      <div style={s.card}>
+    <div className="arogya-auth-page">
+      <div className="arogya-auth-card" style={{ maxWidth: "400px" }}>
         <div style={s.logo}>🏥</div>
         <h1 style={s.title}>Arogya — Smart OPD System</h1>
         <p style={s.subtitle}>Sign in to your account</p>
@@ -141,7 +141,7 @@ const Login = () => {
           <span style={{ padding: "0 10px", color: "#a0aec0", fontSize: "0.82rem" }}>OR</span>
           <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }}></div>
         </div>
-        <div id="googleSignInBtn" style={{ display: "flex", justifyContent: "center" }}></div>
+        <div id="googleSignInBtn" style={{ display: "flex", justifyContent: "center", maxWidth: "100%", overflow: "hidden" }}></div>
         <div style={{ textAlign: "center", marginTop: "20px" }}>
           <Link
             to="/emergency"

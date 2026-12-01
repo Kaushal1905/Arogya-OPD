@@ -63,7 +63,7 @@ const AdminDashboard = () => {
       <Navbar />
       <div style={s.page}>
         <div style={s.container}>
-          <div style={s.topRow}>
+          <div className="arogya-top-row">
             <div>
               <h2 style={s.pageTitle}>Admin Dashboard</h2>
               <p style={s.subtitle}>Welcome back, {user?.name}</p>
@@ -74,7 +74,7 @@ const AdminDashboard = () => {
           </div>
 
           {/* Stats */}
-          <div style={s.statsRow}>
+          <div className="arogya-stats-grid">
             {[["Total Patients", total, "#1a73e8"], ["Active Today", Math.min(total, 12), "#38a169"], ["In Queue", 0, "#e67e22"]].map(([label, val, color]) => (
               <div key={label} style={s.statCard}>
                 <div style={{ ...s.statNum, color }}>{val}</div>
@@ -84,8 +84,8 @@ const AdminDashboard = () => {
           </div>
 
           {/* Search + Table */}
-          <div style={s.card}>
-            <div style={s.searchRow}>
+          <div className="arogya-card" style={s.card}>
+            <div className="arogya-search-row">
               <input
                 style={s.searchInput}
                 placeholder="Search by name, ID, or contact…"
