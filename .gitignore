@@ -16,6 +16,14 @@ build/
 
 # Environment Variables (keep secrets safe!)
 .env
+.env.local
+.env.development
+.env.production
+.env.txt
+**/.env
+**/.env.txt
+!.env.example
+!**/.env.example
 
 # Mac files
 .DS_Store
