@@ -76,7 +76,7 @@ const DoctorDashboard = () => {
                 onChange={(e) => setPatientId(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchPatient()}
               />
-              <button style={s.btn} onClick={fetchPatient} disabled={loadingSearch}>
+              <button className="arogya-btn-primary" style={s.btn} onClick={fetchPatient} disabled={loadingSearch}>
                 {loadingSearch ? "Searching…" : "Search"}
               </button>
             </div>

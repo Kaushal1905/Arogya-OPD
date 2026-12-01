@@ -1,10 +1,12 @@
 from flask import Blueprint, request, jsonify
 from app.services.queue_service import add_patient_to_queue, get_queue, next_patient
+from app.utils.auth_middleware import token_required
 
 queue_bp = Blueprint("queue", __name__)
 
 
 @queue_bp.route("/add", methods=["POST"])
+@token_required
 def add_to_queue():
     data = request.get_json()
     if not data:
@@ -24,11 +26,13 @@ def add_to_queue():
 
 
 @queue_bp.route("/list", methods=["GET"])
+@token_required
 def list_queue():
     return jsonify(get_queue()), 200
 
 
 @queue_bp.route("/next", methods=["POST"])
+@token_required
 def call_next():
     patient = next_patient()
     if not patient:

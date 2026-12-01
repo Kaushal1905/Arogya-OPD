@@ -68,7 +68,7 @@ const AdminDashboard = () => {
               <h2 style={s.pageTitle}>Admin Dashboard</h2>
               <p style={s.subtitle}>Welcome back, {user?.name}</p>
             </div>
-            <button style={s.primaryBtn} onClick={() => navigate("/register-patient")}>
+            <button className="arogya-btn-primary" style={s.primaryBtn} onClick={() => navigate("/register-patient")}>
               + Register New Patient
             </button>
           </div>

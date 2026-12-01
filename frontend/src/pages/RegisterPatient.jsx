@@ -192,7 +192,7 @@ const RegisterPatient = () => {
               <input ref={fileInputRef} type="file" hidden accept="image/*" onChange={handleFingerprintUpload} />
             </div>
 
-            <button type="submit" disabled={loading} style={loading ? { ...s.submitBtn, opacity: 0.7 } : s.submitBtn}>
+            <button type="submit" disabled={loading} className="arogya-btn-primary" style={loading ? { ...s.submitBtn, opacity: 0.7 } : s.submitBtn}>
               {loading ? "Registering & Adding to Queue…" : "Register & Add to Queue"}
             </button>
           </form>

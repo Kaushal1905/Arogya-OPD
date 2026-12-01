@@ -207,7 +207,7 @@ const QueuePage = () => {
                   <option value="normal">Normal</option>
                   <option value="emergency">Emergency</option>
                 </select>
-                <button type="submit" disabled={loading} style={s.addBtn}>
+                <button type="submit" disabled={loading} className="arogya-btn-primary" style={s.addBtn}>
                   {loading ? "Adding…" : "Add to Queue"}
                 </button>
               </form>

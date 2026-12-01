@@ -125,6 +125,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
+            className="arogya-btn-primary"
             style={loading ? { ...s.btn, opacity: 0.7 } : s.btn}
           >
             {loading ? "Signing in…" : "Sign In"}
