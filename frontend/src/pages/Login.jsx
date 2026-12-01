@@ -1,10 +1,9 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import { googleLoginUser } from "../services/authService";
 
 const Login = () => {
-  const { login } = useContext(AuthContext);
+  const { login, googleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
 
   // ✅ use username instead of email
@@ -17,26 +16,29 @@ const Login = () => {
     process.env.REACT_APP_GOOGLE_CLIENT_ID ||
     "142429608222-nb86ur924btt1b4vkukjgd7rg2f4uki1.apps.googleusercontent.com";
 
-  const handleGoogleResponse = async (response) => {
+  const handleGoogleResponse = useCallback(async (response) => {
     setLoading(true);
     setError("");
     try {
-      const data = await googleLoginUser(response.credential);
+      const data = await googleLogin(response.credential);
       if (data && data.token) {
         navigate(data.role === "admin" ? "/admin" : "/doctor");
       } else {
-        setError(data.message || "Google sign-in failed.");
+        setError(data?.message || "Google sign-in failed.");
       }
     } catch {
       setError("Unable to connect with server for Google Sign-In.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [googleLogin, navigate]);
 
   useEffect(() => {
     /* global google */
-    if (window.google) {
+    const initGoogle = () => {
+      const btnEl = document.getElementById("googleSignInBtn");
+      if (!window.google?.accounts?.id || !btnEl) return false;
+
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleGoogleResponse,
@@ -44,19 +46,25 @@ const Login = () => {
         cancel_on_tap_outside: true,
       });
 
-      window.google.accounts.id.renderButton(
-        document.getElementById("googleSignInBtn"),
-        {
-          theme: "outline",
-          size: "large",
-          width: 320,
-          text: "continue_with",
-          shape: "rectangular",
-          logo_alignment: "left",
-        }
-      );
+      btnEl.innerHTML = "";
+      window.google.accounts.id.renderButton(btnEl, {
+        theme: "outline",
+        size: "large",
+        width: 320,
+        text: "continue_with",
+        shape: "rectangular",
+        logo_alignment: "left",
+      });
+      return true;
+    };
+
+    if (!initGoogle()) {
+      const timer = setInterval(() => {
+        if (initGoogle()) clearInterval(timer);
+      }, 200);
+      return () => clearInterval(timer);
     }
-  }, []);
+  }, [GOOGLE_CLIENT_ID, handleGoogleResponse]);
 
 
   const handleSubmit = async (e) => {

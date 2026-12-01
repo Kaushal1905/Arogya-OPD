@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../services/authService";
+import { AuthContext } from "../context/AuthContext";
 
 const SignUp = () => {
     const navigate = useNavigate();
+    const { setAuthSession } = useContext(AuthContext);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -50,9 +52,7 @@ const SignUp = () => {
             const response = await registerUser(payload);
 
             if (response && response.token) {
-                localStorage.setItem("token", response.token);
-                localStorage.setItem("role", response.role);
-                localStorage.setItem("name", response.name);
+                setAuthSession(response);
 
                 navigate(response.role === "admin" ? "/admin" : "/doctor");
             } else if (response && response.message) {

@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect } from "react";
-import { loginUser, logoutUser } from "../services/authService";
+import { loginUser, googleLoginUser, logoutUser } from "../services/authService";
 
 export const AuthContext = createContext();
 
@@ -16,27 +16,45 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const setAuthSession = (data) => {
+    if (data && data.token) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("role", data.role);
+      localStorage.setItem("name", data.name);
+      setUser({
+        token: data.token,
+        role: data.role,
+        name: data.name,
+      });
+    }
+  };
+
   // ✅ FIXED: use username instead of email
   const login = async (username, password) => {
     try {
       const data = await loginUser(username, password);
 
       if (data.token) {
-        setUser({
-          token: data.token,
-          role: data.role,
-          name: data.name,
-        });
-
-        // ✅ store in localStorage
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.role);
-        localStorage.setItem("name", data.name);
+        setAuthSession(data);
       }
 
       return data;
     } catch (error) {
       return { message: "Login failed" };
+    }
+  };
+
+  const googleLogin = async (credential) => {
+    try {
+      const data = await googleLoginUser(credential);
+
+      if (data && data.token) {
+        setAuthSession(data);
+      }
+
+      return data;
+    } catch (error) {
+      return { message: "Unable to connect with server for Google Sign-In." };
     }
   };
 
@@ -47,7 +65,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, googleLogin, setAuthSession, logout }}>
       {children}
     </AuthContext.Provider>
   );
