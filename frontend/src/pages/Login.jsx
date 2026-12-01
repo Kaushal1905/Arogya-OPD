@@ -6,12 +6,11 @@ const Login = () => {
   const { login, googleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  // ✅ use username instead of email
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
   const GOOGLE_CLIENT_ID =
     process.env.REACT_APP_GOOGLE_CLIENT_ID ||
     "142429608222-nb86ur924btt1b4vkukjgd7rg2f4uki1.apps.googleusercontent.com";
@@ -48,11 +47,11 @@ const Login = () => {
 
       btnEl.innerHTML = "";
       window.google.accounts.id.renderButton(btnEl, {
-        theme: "outline",
+        theme: "filled_black",
         size: "large",
         width: 320,
         text: "continue_with",
-        shape: "rectangular",
+        shape: "pill",
         logo_alignment: "left",
       });
       return true;
@@ -66,16 +65,13 @@ const Login = () => {
     }
   }, [GOOGLE_CLIENT_ID, handleGoogleResponse]);
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
     try {
-      // ✅ send username instead of email
       const response = await login(username, password);
-
       if (response && response.token) {
         navigate(response.role === "admin" ? "/admin" : "/doctor");
       } else {
@@ -90,16 +86,14 @@ const Login = () => {
 
   return (
     <div className="arogya-auth-page">
-      <div className="arogya-auth-card" style={{ maxWidth: "400px" }}>
-        <div style={s.logo}>🏥</div>
-        <h1 style={s.title}>Arogya — Smart OPD System</h1>
-        <p style={s.subtitle}>Sign in to your account</p>
+      <div className="arogya-auth-card" style={{ maxWidth: "420px" }}>
+        <div style={s.logoBadge}>🏥</div>
+        <h1 style={s.title}>Arogya</h1>
+        <p style={s.subtitle}>Next-Gen Smart OPD Command System</p>
 
         {error && <div style={s.error}>{error}</div>}
 
         <form onSubmit={handleSubmit} style={s.form}>
-
-          {/* ✅ Username Field */}
           <label style={s.label}>Username</label>
           <input
             type="text"
@@ -110,7 +104,6 @@ const Login = () => {
             style={s.input}
           />
 
-          {/* ✅ Password Field */}
           <label style={s.label}>Password</label>
           <input
             type="password"
@@ -128,42 +121,31 @@ const Login = () => {
             className="arogya-btn-primary"
             style={loading ? { ...s.btn, opacity: 0.7 } : s.btn}
           >
-            {loading ? "Signing in…" : "Sign In"}
+            {loading ? "Authenticating…" : "Sign In →"}
           </button>
-          <p style={{ marginTop: "16px", fontSize: "0.88rem", color: "#718096" }}>
-            Don't have an account?{" "}
-            <Link to="/signup" style={{ color: "#1a73e8", fontWeight: 600, textDecoration: "none" }}>
-              Sign Up here
+
+          <p style={s.signupPrompt}>
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" style={s.link}>
+              Create Account
             </Link>
           </p>
         </form>
-        <div style={{ display: "flex", alignItems: "center", margin: "20px 0" }}>
-          <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }}></div>
-          <span style={{ padding: "0 10px", color: "#a0aec0", fontSize: "0.82rem" }}>OR</span>
-          <div style={{ flex: 1, height: "1px", background: "#e2e8f0" }}></div>
+
+        <div style={s.dividerRow}>
+          <div style={s.dividerLine} />
+          <span style={s.dividerText}>OR</span>
+          <div style={s.dividerLine} />
         </div>
-        <div id="googleSignInBtn" style={{ display: "flex", justifyContent: "center", maxWidth: "100%", overflow: "hidden" }}></div>
-        <div style={{ textAlign: "center", marginTop: "20px" }}>
-          <Link
-            to="/emergency"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              background: "rgba(220,38,38,0.08)",
-              border: "1.5px solid rgba(220,38,38,0.3)",
-              color: "#dc2626",
-              padding: "10px 20px",
-              borderRadius: "8px",
-              fontWeight: 700,
-              fontSize: "0.9rem",
-              textDecoration: "none",
-            }}
-          >
+
+        <div id="googleSignInBtn" style={{ display: "flex", justifyContent: "center", maxWidth: "100%", overflow: "hidden" }} />
+
+        <div style={{ textAlign: "center", marginTop: "22px" }}>
+          <Link to="/emergency" style={s.emergencyBtn}>
             🚨 Emergency Patient Identification
           </Link>
-          <p style={{ color: "#718096", fontSize: "0.78rem", marginTop: "8px" }}>
-            No login required for emergency access
+          <p style={{ color: "#94a3b8", fontSize: "0.76rem", marginTop: "8px" }}>
+            Instant biometric lookup • No login required
           </p>
         </div>
       </div>
@@ -172,42 +154,41 @@ const Login = () => {
 };
 
 const s = {
-  page: {
-    minHeight: "100vh",
+  logoBadge: {
+    width: "60px",
+    height: "60px",
+    margin: "0 auto 14px",
+    borderRadius: "16px",
+    background: "linear-gradient(135deg, rgba(14,165,233,0.22), rgba(99,102,241,0.25))",
+    border: "1px solid rgba(56,189,248,0.35)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    background: "linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%)",
+    fontSize: "2rem",
+    boxShadow: "0 8px 25px rgba(14,165,233,0.22)",
   },
-  card: {
-    background: "#fff",
-    borderRadius: "16px",
-    padding: "48px 40px",
-    width: "100%",
-    maxWidth: "400px",
-    boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-    textAlign: "center",
-  },
-  logo: { fontSize: "3rem", marginBottom: "12px" },
   title: {
-    fontSize: "1.6rem",
-    fontWeight: 700,
-    color: "#1a202c",
+    fontSize: "1.75rem",
+    fontWeight: 800,
+    background: "linear-gradient(135deg, #f8fafc 0%, #38bdf8 100%)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
     marginBottom: "6px",
   },
   subtitle: {
-    color: "#718096",
-    marginBottom: "28px",
-    fontSize: "0.95rem",
+    color: "#94a3b8",
+    marginBottom: "24px",
+    fontSize: "0.9rem",
   },
   error: {
-    background: "#fff5f5",
-    border: "1px solid #fc8181",
-    color: "#c53030",
+    background: "rgba(239,68,68,0.14)",
+    border: "1px solid rgba(239,68,68,0.45)",
+    color: "#fca5a5",
     padding: "10px 14px",
-    borderRadius: "8px",
-    marginBottom: "20px",
-    fontSize: "0.9rem",
+    borderRadius: "10px",
+    marginBottom: "18px",
+    fontSize: "0.88rem",
+    textAlign: "left",
   },
   form: {
     display: "flex",
@@ -215,31 +196,64 @@ const s = {
     textAlign: "left",
   },
   label: {
-    fontSize: "0.85rem",
+    fontSize: "0.82rem",
     fontWeight: 600,
-    color: "#4a5568",
+    color: "#cbd5e1",
     marginBottom: "6px",
-    marginTop: "14px",
+    marginTop: "12px",
   },
   input: {
-    padding: "10px 14px",
-    border: "1.5px solid #e2e8f0",
-    borderRadius: "8px",
-    fontSize: "0.95rem",
-    outline: "none",
-    transition: "border-color 0.2s",
+    padding: "11px 14px",
+    borderRadius: "10px",
+    fontSize: "0.94rem",
   },
   btn: {
-    marginTop: "24px",
+    marginTop: "22px",
     padding: "12px",
-    background: "#1a73e8",
-    color: "#fff",
-    border: "none",
-    borderRadius: "8px",
-    fontSize: "1rem",
+    borderRadius: "10px",
+    fontSize: "0.98rem",
+    fontWeight: 700,
+  },
+  signupPrompt: {
+    marginTop: "16px",
+    fontSize: "0.86rem",
+    color: "#94a3b8",
+    textAlign: "center",
+  },
+  link: {
+    color: "#38bdf8",
     fontWeight: 600,
-    cursor: "pointer",
-    transition: "background 0.2s",
+    textDecoration: "none",
+  },
+  dividerRow: {
+    display: "flex",
+    alignItems: "center",
+    margin: "20px 0",
+  },
+  dividerLine: {
+    flex: 1,
+    height: "1px",
+    background: "rgba(148,163,184,0.2)",
+  },
+  dividerText: {
+    padding: "0 12px",
+    color: "#64748b",
+    fontSize: "0.78rem",
+    fontWeight: 600,
+    letterSpacing: "0.08em",
+  },
+  emergencyBtn: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+    background: "rgba(239,68,68,0.14)",
+    border: "1px solid rgba(239,68,68,0.42)",
+    color: "#fca5a5",
+    padding: "10px 18px",
+    borderRadius: "10px",
+    fontWeight: 700,
+    fontSize: "0.88rem",
+    textDecoration: "none",
   },
 };
 

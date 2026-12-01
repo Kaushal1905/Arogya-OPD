@@ -5,57 +5,72 @@ import { AuthContext } from "../context/AuthContext";
 const styles = {
   brand: {
     fontWeight: 800,
-    fontSize: "1.2rem",
+    fontSize: "1.22rem",
     color: "#fff",
     textDecoration: "none",
     display: "inline-flex",
     alignItems: "center",
-    gap: "8px",
+    gap: "10px",
     letterSpacing: "-0.02em",
+  },
+  brandBadge: {
+    width: "34px",
+    height: "34px",
+    borderRadius: "10px",
+    background: "linear-gradient(135deg, #0ea5e9, #6366f1)",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "1.05rem",
+    boxShadow: "0 4px 14px rgba(14, 165, 233, 0.35)",
   },
   mobileLink: {
     color: "#e2e8f0",
     textDecoration: "none",
     fontSize: "0.95rem",
     fontWeight: 500,
-    padding: "9px 12px",
-    borderRadius: "8px",
-    background: "rgba(255,255,255,0.06)",
+    padding: "10px 12px",
+    borderRadius: "10px",
+    background: "rgba(255,255,255,0.05)",
+    border: "1px solid rgba(148,163,184,0.12)",
   },
   userPill: {
-    fontSize: "0.84rem",
+    fontSize: "0.82rem",
     fontWeight: 600,
     color: "#e2e8f0",
-    background: "rgba(255,255,255,0.08)",
-    border: "1px solid rgba(255,255,255,0.12)",
-    padding: "5px 11px",
+    background: "rgba(255,255,255,0.07)",
+    border: "1px solid rgba(148,163,184,0.2)",
+    padding: "6px 12px",
     borderRadius: "20px",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "7px",
   },
   btn: {
-    background: "rgba(255,255,255,0.12)",
-    border: "1px solid rgba(255,255,255,0.22)",
-    color: "#fff",
+    background: "rgba(255,255,255,0.08)",
+    border: "1px solid rgba(148,163,184,0.25)",
+    color: "#f8fafc",
     padding: "6px 14px",
-    borderRadius: "8px",
+    borderRadius: "9px",
     cursor: "pointer",
-    fontSize: "0.88rem",
+    fontSize: "0.86rem",
     fontWeight: 600,
   },
   emergencyBtn: {
-    background: "linear-gradient(135deg, #dc2626, #b91c1c)",
+    background: "linear-gradient(135deg, #ef4444, #b91c1c)",
     border: "1px solid rgba(248,113,113,0.45)",
     color: "#fff",
-    padding: "6px 14px",
-    borderRadius: "8px",
+    padding: "7px 14px",
+    borderRadius: "9px",
     cursor: "pointer",
-    fontSize: "0.86rem",
+    fontSize: "0.85rem",
     fontWeight: 700,
     textDecoration: "none",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "5px",
-    boxShadow: "0 2px 10px rgba(220,38,38,0.35)",
+    gap: "6px",
+    boxShadow: "0 4px 14px rgba(239,68,68,0.35)",
   },
 };
 
@@ -83,7 +98,8 @@ const Navbar = () => {
           style={styles.brand}
           onClick={closeMenu}
         >
-          🏥 Arogya
+          <span style={styles.brandBadge}>🏥</span>
+          <span>Arogya</span>
         </Link>
 
         {/* Desktop Links */}
@@ -99,7 +115,10 @@ const Navbar = () => {
             <Link to="/doctor" className={navClass("/doctor")}>Consultations</Link>
           )}
           <Link to="/emergency" style={styles.emergencyBtn}>🚨 Emergency</Link>
-          <span style={styles.userPill}>👤 {user?.name}</span>
+          <span style={styles.userPill}>
+            <span className="arogya-live-dot" />
+            {user?.name}
+          </span>
           <button style={styles.btn} onClick={handleLogout}>Logout</button>
         </div>
 
@@ -132,7 +151,10 @@ const Navbar = () => {
           )}
           <Link to="/emergency" style={styles.emergencyBtn} onClick={closeMenu}>🚨 Emergency</Link>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "8px" }}>
-            <span style={styles.userPill}>👤 {user?.name}</span>
+            <span style={styles.userPill}>
+              <span className="arogya-live-dot" />
+              {user?.name}
+            </span>
             <button style={styles.btn} onClick={handleLogout}>Logout</button>
           </div>
         </div>
