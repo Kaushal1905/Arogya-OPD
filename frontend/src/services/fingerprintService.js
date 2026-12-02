@@ -13,13 +13,19 @@ api.interceptors.request.use((config) => {
 // Emergency endpoint is public – no auth header needed
 const publicApi = axios.create({ baseURL: BASE_URL });
 
-export const uploadFingerprint = async (patientId, file) => {
+export const uploadFingerprint = async (patientId, file, fingerLabel = "right_thumb") => {
   const formData = new FormData();
   formData.append("patient_id", patientId);
+  formData.append("finger_label", fingerLabel);
   formData.append("fingerprint", file);
   const response = await api.post("/fingerprint/upload-fingerprint", formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
+  return response.data;
+};
+
+export const getPatientFingerprints = async (patientId) => {
+  const response = await api.get(`/fingerprint/patient/${patientId}`);
   return response.data;
 };
 

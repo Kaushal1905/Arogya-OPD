@@ -58,6 +58,7 @@ def register_patient():
                     patient_id=patient_id,
                     image_bytes=file_bytes,
                     image_path=fingerprint_path,
+                    finger_label=data.get("finger_label", "right_thumb"),
                 )
 
         patient_data = {

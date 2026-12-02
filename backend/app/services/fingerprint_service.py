@@ -11,10 +11,13 @@ MAX_FEATURES = 500
 
 
 def preprocess_gray_array(gray_img: np.ndarray) -> np.ndarray:
-    """Resize grayscale fingerprint image and normalize contrast."""
+    """Resize grayscale fingerprint, reduce sensor noise, and enhance ridge contrast via CLAHE."""
     if gray_img is None:
         raise ValueError("Invalid or unreadable fingerprint image.")
-    return cv2.resize(gray_img, RESIZE_DIM)
+    resized = cv2.resize(gray_img, RESIZE_DIM)
+    denoised = cv2.GaussianBlur(resized, (3, 3), 0)
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    return clahe.apply(denoised)
 
 
 def preprocess_image(image_path: str) -> np.ndarray:
@@ -49,28 +52,44 @@ def deserialize_descriptors(blob: bytes) -> np.ndarray:
     return np.load(buf, allow_pickle=False)
 
 
-def save_fingerprint_to_db(patient_id: str, image_bytes: bytes, image_path: str | None = None) -> dict:
+def _normalize_finger_label(finger_label: str | None) -> str:
+    label = (finger_label or "right_thumb").strip().lower().replace(" ", "_")
+    return label or "right_thumb"
+
+
+def save_fingerprint_to_db(
+    patient_id: str,
+    image_bytes: bytes,
+    image_path: str | None = None,
+    finger_label: str = "right_thumb",
+) -> dict:
     """Extract ORB descriptors from fingerprint bytes and persist them in MongoDB."""
     processed = preprocess_image_bytes(image_bytes)
     _, descriptors = extract_features(processed)
     if descriptors is None or len(descriptors) == 0:
         raise ValueError("No fingerprint features could be extracted from the uploaded image.")
 
+    normalized_label = _normalize_finger_label(finger_label)
     db = get_db()
     serialized = Binary(serialize_descriptors(descriptors))
     doc = {
         "patient_id": patient_id,
+        "finger_label": normalized_label,
         "descriptors": serialized,
         "descriptor_count": int(len(descriptors)),
         "image_path": image_path,
         "updated_at": datetime.now(timezone.utc),
     }
     db.fingerprints.update_one(
-        {"patient_id": patient_id},
+        {"patient_id": patient_id, "finger_label": normalized_label},
         {"$set": doc},
         upsert=True,
     )
-    return {"patient_id": patient_id, "descriptor_count": int(len(descriptors))}
+    return {
+        "patient_id": patient_id,
+        "finger_label": normalized_label,
+        "descriptor_count": int(len(descriptors)),
+    }
 
 
 def match_descriptors(desc1: np.ndarray, desc2: np.ndarray) -> int:
@@ -88,15 +107,20 @@ def _match_against_records(query_desc: np.ndarray | None) -> dict:
             "matched": False,
             "patient_id": None,
             "score": 0,
+            "confidence": 0.0,
             "message": "No features extracted from query fingerprint.",
         }
 
     db = get_db()
     stored_records = list(
-        db.fingerprints.find({}, {"patient_id": 1, "descriptors": 1, "image_path": 1})
+        db.fingerprints.find(
+            {},
+            {"patient_id": 1, "finger_label": 1, "descriptors": 1, "image_path": 1},
+        )
     )
     best_score = 0
     best_patient_id = None
+    best_finger_label = None
 
     for record in stored_records:
         stored_desc = None
@@ -131,12 +155,17 @@ def _match_against_records(query_desc: np.ndarray | None) -> dict:
         if score > best_score:
             best_score = score
             best_patient_id = record["patient_id"]
+            best_finger_label = record.get("finger_label", "right_thumb")
+
+    confidence = round(min(100.0, (best_score / max(len(query_desc), 1)) * 100.0), 1)
 
     if best_score >= SIMILARITY_THRESHOLD:
         return {
             "matched": True,
             "patient_id": best_patient_id,
+            "finger_label": best_finger_label,
             "score": best_score,
+            "confidence": confidence,
             "message": "Fingerprint matched successfully.",
         }
 
@@ -144,6 +173,7 @@ def _match_against_records(query_desc: np.ndarray | None) -> dict:
         "matched": False,
         "patient_id": None,
         "score": best_score,
+        "confidence": confidence,
         "message": "No matching fingerprint found above threshold.",
     }
 

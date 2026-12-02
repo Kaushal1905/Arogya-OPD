@@ -12,6 +12,7 @@ const RegisterPatient = () => {
     contact_number: "", email: "", address: "",
     emergency_contact: "", medical_history: "",
     priority: "normal",
+    finger_label: "right_thumb",
   });
   const [fingerprintFile, setFingerprintFile] = useState(null);
   const [fingerprintPreview, setFingerprintPreview] = useState(null);
@@ -106,6 +107,7 @@ const RegisterPatient = () => {
                     full_name: "", age: "", gender: "", blood_group: "",
                     contact_number: "", email: "", address: "",
                     emergency_contact: "", medical_history: "", priority: "normal",
+                    finger_label: "right_thumb",
                   });
                   setFingerprintFile(null);
                   setFingerprintPreview(null);
@@ -233,6 +235,22 @@ const RegisterPatient = () => {
 
             <div style={s.section}>
               <h3 style={s.sectionTitle}>Biometric Fingerprint Registration</h3>
+              <div style={{ marginBottom: "14px" }}>
+                <label style={{ ...s.label, display: "block" }}>Finger Selection</label>
+                <select
+                  style={{ ...s.input, width: "100%" }}
+                  name="finger_label"
+                  value={formData.finger_label}
+                  onChange={handleChange}
+                >
+                  <option value="right_thumb">Right Thumb</option>
+                  <option value="left_thumb">Left Thumb</option>
+                  <option value="right_index">Right Index</option>
+                  <option value="left_index">Left Index</option>
+                  <option value="right_middle">Right Middle</option>
+                  <option value="left_middle">Left Middle</option>
+                </select>
+              </div>
               <div style={s.fpBox} onClick={() => fileInputRef.current.click()}>
                 {fingerprintPreview ? (
                   <img src={fingerprintPreview} alt="Fingerprint" style={{ maxHeight: "120px", borderRadius: "10px", border: "2px solid #0ea5e9" }} />

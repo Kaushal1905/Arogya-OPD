@@ -6,6 +6,7 @@ from app.services.fingerprint_service import (
     find_best_match_from_bytes,
     save_fingerprint_to_db,
 )
+from app.utils.db import get_db
 
 fingerprint_bp = Blueprint("fingerprint", __name__)
 
@@ -45,6 +46,7 @@ def upload_fingerprint():
         return jsonify({"success": False, "message": f"File type not allowed. Use: {ALLOWED_EXTENSIONS}"}), 400
 
     try:
+        finger_label = request.form.get("finger_label", "right_thumb")
         file_bytes = file.read()
         file.seek(0)
         image_path = _save_uploaded_file(file)
@@ -52,11 +54,13 @@ def upload_fingerprint():
             patient_id=patient_id,
             image_bytes=file_bytes,
             image_path=image_path,
+            finger_label=finger_label,
         )
         return jsonify({
             "success": True,
             "message": "Fingerprint uploaded and descriptors persisted in MongoDB.",
             "patient_id": patient_id,
+            "finger_label": saved["finger_label"],
             "descriptor_count": saved["descriptor_count"],
             "image_path": image_path,
         }), 201
@@ -83,3 +87,20 @@ def match_fingerprint():
         return jsonify({"success": False, "message": str(e)}), 400
     except Exception as e:
         return jsonify({"success": False, "message": f"Server error: {str(e)}"}), 500
+
+
+@fingerprint_bp.route("/patient/<patient_id>", methods=["GET"])
+def get_patient_fingerprints(patient_id):
+    db = get_db()
+    records = list(
+        db.fingerprints.find(
+            {"patient_id": patient_id},
+            {"_id": 0, "patient_id": 1, "finger_label": 1, "descriptor_count": 1, "updated_at": 1},
+        )
+    )
+    for rec in records:
+        if "finger_label" not in rec:
+            rec["finger_label"] = "right_thumb"
+        if rec.get("updated_at"):
+            rec["updated_at"] = rec["updated_at"].isoformat()
+    return jsonify({"success": True, "patient_id": patient_id, "fingerprints": records}), 200
