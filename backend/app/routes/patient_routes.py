@@ -49,13 +49,15 @@ def register_patient():
         if "fingerprint" in request.files:
             file = request.files["fingerprint"]
             if file.filename:
+                from app.services.fingerprint_service import save_fingerprint_to_db
+
+                file_bytes = file.read()
+                file.seek(0)
                 fingerprint_path = save_fingerprint_image(file, patient_id)
-                # ✅ KEY FIX: also store in db.fingerprints so find_best_match() can find it
-                db = get_db()
-                db.fingerprints.update_one(
-                    {"patient_id": patient_id},
-                    {"$set": {"patient_id": patient_id, "image_path": fingerprint_path}},
-                    upsert=True,
+                save_fingerprint_to_db(
+                    patient_id=patient_id,
+                    image_bytes=file_bytes,
+                    image_path=fingerprint_path,
                 )
 
         patient_data = {
