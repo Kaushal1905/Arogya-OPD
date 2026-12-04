@@ -1,10 +1,45 @@
 import React, { useState, useContext, useEffect, useCallback } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 const Login = () => {
   const { login, googleLogin } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const roleParam = (searchParams.get("role") || "").toLowerCase();
+  const isAdminPortal = roleParam === "admin";
+  const isDoctorPortal = roleParam === "doctor";
+
+  const portalMeta = isAdminPortal
+    ? {
+        icon: "👨‍💼",
+        badge: "ADMIN PORTAL",
+        title: "Admin Sign In",
+        subtitle: "Enter your administrator username and password",
+        switchLabel: "Switch to Doctor Login",
+        switchTo: "/login?role=doctor",
+        accent: "#38bdf8",
+      }
+    : isDoctorPortal
+      ? {
+          icon: "🩺",
+          badge: "DOCTOR PORTAL",
+          title: "Doctor Sign In",
+          subtitle: "Enter your doctor username and password",
+          switchLabel: "Switch to Admin Login",
+          switchTo: "/login?role=admin",
+          accent: "#34d399",
+        }
+      : {
+          icon: "🏥",
+          badge: "AROGYA PORTAL",
+          title: "Arogya",
+          subtitle: "Next-Gen Smart OPD Command System",
+          switchLabel: "Admin / Doctor Cover",
+          switchTo: "/",
+          accent: "#38bdf8",
+        };
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -87,10 +122,24 @@ const Login = () => {
 
   return (
     <div className="arogya-auth-page">
-      <div className="arogya-auth-card" style={{ maxWidth: "420px" }}>
-        <div style={s.logoBadge}>🏥</div>
-        <h1 style={s.title}>Arogya</h1>
-        <p style={s.subtitle}>Next-Gen Smart OPD Command System</p>
+      <div className="arogya-auth-card" style={{ maxWidth: "430px" }}>
+        <div style={s.topNavRow}>
+          <Link to="/" style={s.backLink}>
+            ← Back to Home
+          </Link>
+          {(isAdminPortal || isDoctorPortal) && (
+            <Link to={portalMeta.switchTo} style={s.switchLink}>
+              {portalMeta.switchLabel}
+            </Link>
+          )}
+        </div>
+
+        <div style={s.logoBadge}>{portalMeta.icon}</div>
+        <div style={{ ...s.portalPill, color: portalMeta.accent }}>
+          {portalMeta.badge}
+        </div>
+        <h1 style={s.title}>{portalMeta.title}</h1>
+        <p style={s.subtitle}>{portalMeta.subtitle}</p>
 
         {error && <div style={s.error}>{error}</div>}
 
@@ -176,6 +225,35 @@ const Login = () => {
 };
 
 const s = {
+  topNavRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    marginBottom: "18px",
+  },
+  backLink: {
+    color: "#94a3b8",
+    fontSize: "0.8rem",
+    fontWeight: 600,
+    textDecoration: "none",
+    padding: "5px 10px",
+    borderRadius: "8px",
+    background: "rgba(255,255,255,0.05)",
+    border: "1px solid rgba(148,163,184,0.16)",
+  },
+  switchLink: {
+    color: "#38bdf8",
+    fontSize: "0.78rem",
+    fontWeight: 600,
+    textDecoration: "none",
+  },
+  portalPill: {
+    fontSize: "0.72rem",
+    fontWeight: 700,
+    letterSpacing: "0.09em",
+    marginBottom: "6px",
+  },
   logoBadge: {
     width: "60px",
     height: "60px",

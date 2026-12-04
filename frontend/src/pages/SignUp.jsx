@@ -181,7 +181,7 @@ const SignUp = () => {
 
         <div style={s.footer}>
           Already have an account?{" "}
-          <Link to="/" style={s.link}>
+          <Link to="/login" style={s.link}>
             Sign In here
           </Link>
         </div>
