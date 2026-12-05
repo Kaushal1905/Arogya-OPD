@@ -46,6 +46,16 @@ const styles = {
     alignItems: "center",
     gap: "7px",
   },
+  roleTag: {
+    fontSize: "0.68rem",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.06em",
+    color: "#38bdf8",
+    background: "rgba(14, 165, 233, 0.16)",
+    padding: "2px 7px",
+    borderRadius: "999px",
+  },
   btn: {
     background: "rgba(255,255,255,0.08)",
     border: "1px solid rgba(148,163,184,0.25)",
@@ -117,7 +127,8 @@ const Navbar = () => {
           <Link to="/emergency" style={styles.emergencyBtn}>🚨 Emergency</Link>
           <span style={styles.userPill}>
             <span className="arogya-live-dot" />
-            {user?.name}
+            <span>{user?.name}</span>
+            <span style={styles.roleTag}>{user?.role}</span>
           </span>
           <button style={styles.btn} onClick={handleLogout}>Logout</button>
         </div>

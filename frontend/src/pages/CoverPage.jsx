@@ -3,16 +3,85 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 const CoverPage = () => {
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const dashboardPath = user?.role === "admin" ? "/admin" : "/doctor";
 
+  const portals = [
+    {
+      id: "admin",
+      icon: "👨‍💼",
+      badge: "ADMINISTRATION",
+      title: "Admin Portal",
+      desc: "Manage patient directory, new registrations, OPD queue priorities, and emergency audit logs.",
+      btnLabel: user?.role === "admin" ? "Open Admin Dashboard →" : "Login as Admin →",
+      onClick: () =>
+        navigate(user?.role === "admin" ? "/admin" : "/login?role=admin"),
+      cardStyle: s.cardCyan,
+      iconStyle: s.iconCyan,
+      badgeColor: "#38bdf8",
+      btnClass: "arogya-btn-primary",
+      btnStyle: s.portalBtn,
+    },
+    {
+      id: "doctor",
+      icon: "🩺",
+      badge: "CLINICAL WORKSPACE",
+      title: "Doctor Portal",
+      desc: "Call next patients from the live queue, inspect medical histories, and record prescriptions.",
+      btnLabel: user ? "Open Doctor Workspace →" : "Login as Doctor →",
+      onClick: () =>
+        navigate(user ? "/doctor" : "/login?role=doctor"),
+      cardStyle: s.cardEmerald,
+      iconStyle: s.iconEmerald,
+      badgeColor: "#34d399",
+      btnClass: "",
+      btnStyle: s.btnEmerald,
+    },
+    {
+      id: "reception",
+      icon: "📋",
+      badge: "RECEPTION & QUEUE",
+      title: "OPD Queue Desk",
+      desc: "Issue daily OPD tokens, monitor live waiting lists, and fast-track urgent arrivals.",
+      btnLabel: user ? "Open Live Queue →" : "Staff Queue Login →",
+      onClick: () =>
+        navigate(user ? "/queue" : "/login?role=reception&next=/queue"),
+      cardStyle: s.cardIndigo,
+      iconStyle: s.iconIndigo,
+      badgeColor: "#a5b4fc",
+      btnClass: "",
+      btnStyle: s.btnIndigo,
+    },
+    {
+      id: "emergency",
+      icon: "🚨",
+      badge: "PUBLIC • NO LOGIN",
+      title: "Emergency Triage",
+      desc: "Instant biometric fingerprint lookup to identify unresponsive patients and view critical history.",
+      btnLabel: "Launch Emergency Scan →",
+      onClick: () => navigate("/emergency"),
+      cardStyle: s.cardRose,
+      iconStyle: s.iconRose,
+      badgeColor: "#fca5a5",
+      btnClass: "",
+      btnStyle: s.btnRose,
+    },
+  ];
+
+  const workflow = [
+    { step: "01", title: "Patient Intake", desc: "Demographics + fingerprint enrollment" },
+    { step: "02", title: "Smart Queue", desc: "Atomic daily tokens & priority triage" },
+    { step: "03", title: "Consultation", desc: "Doctor review & digital prescriptions" },
+    { step: "04", title: "Emergency Scan", desc: "Sub-second biometric identification" },
+  ];
+
   return (
     <div className="arogya-auth-page" style={s.page}>
       <div style={s.wrapper}>
-        {/* Top Brand / Status Bar */}
-        <div style={s.topBar}>
+        {/* Top Gateway Bar */}
+        <header style={s.topBar}>
           <div style={s.brandRow}>
             <span style={s.brandBadge}>🏥</span>
             <div>
@@ -22,120 +91,111 @@ const CoverPage = () => {
           </div>
 
           <div style={s.topActions}>
+            <Link to="/emergency" style={s.emergPill}>
+              🚨 Emergency Lookup
+            </Link>
             {user ? (
-              <button
-                type="button"
-                className="arogya-btn-primary"
-                style={s.dashboardBtn}
-                onClick={() => navigate(dashboardPath)}
-              >
-                <span className="arogya-live-dot" />
-                Go to {user.role === "admin" ? "Admin" : "Doctor"} Dashboard →
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="arogya-btn-primary"
+                  style={s.dashboardBtn}
+                  onClick={() => navigate(dashboardPath)}
+                >
+                  <span className="arogya-live-dot" />
+                  {user.name} ({user.role}) →
+                </button>
+                <button type="button" style={s.ghostBtn} onClick={logout}>
+                  Logout
+                </button>
+              </>
             ) : (
               <Link to="/signup" style={s.outlineLink}>
-                Create Account
+                Staff Sign Up
               </Link>
             )}
           </div>
-        </div>
+        </header>
 
-        {/* Hero Section */}
-        <div className="arogya-auth-card" style={s.heroCard}>
+        {/* Main Portal Hub */}
+        <section className="arogya-auth-card" style={s.heroCard}>
           <div style={s.statusPill}>
             <span className="arogya-live-dot" />
-            <span>Hospital OPD &amp; Biometric Triage Platform</span>
+            <span>Unified Hospital OPD &amp; Biometric Platform</span>
           </div>
 
           <h1 style={s.heroTitle}>
-            Streamlined Care From Registration to Consultation
+            One Command Center for Every OPD Role
           </h1>
           <p style={s.heroSubtitle}>
-            Choose your workspace portal below to sign in with your username and password,
-            or launch instant biometric identification for emergency arrivals.
+            Select your workspace below to sign in with your username and password,
+            manage live patient queues, or launch emergency biometric identification.
           </p>
 
-          {/* Portal Selection Cards */}
+          {/* 4-Portal Grid */}
           <div className="arogya-grid-2" style={s.portalGrid}>
-            {/* Admin Portal */}
-            <div style={s.portalCardAdmin}>
-              <div style={s.portalIconAdmin}>👨‍💼</div>
-              <div style={s.portalBadgeAdmin}>ADMINISTRATION</div>
-              <h2 style={s.portalTitle}>Login for Admin</h2>
-              <p style={s.portalDesc}>
-                Register patients, manage live OPD token queues, configure triage priorities,
-                and review emergency audit logs.
-              </p>
-              <button
-                type="button"
-                className="arogya-btn-primary"
-                style={s.portalBtn}
-                onClick={() => navigate("/login?role=admin")}
+            {portals.map((p) => (
+              <div
+                key={p.id}
+                className="arogya-portal-card"
+                style={{ ...s.portalBase, ...p.cardStyle }}
               >
-                Admin Login →
-              </button>
-            </div>
-
-            {/* Doctor Portal */}
-            <div style={s.portalCardDoctor}>
-              <div style={s.portalIconDoctor}>🩺</div>
-              <div style={s.portalBadgeDoctor}>CLINICAL WORKSPACE</div>
-              <h2 style={s.portalTitle}>Login for Doctor</h2>
-              <p style={s.portalDesc}>
-                Call next patients from your department queue, view medical histories,
-                and record diagnoses and prescriptions.
-              </p>
-              <button
-                type="button"
-                style={s.doctorBtn}
-                onClick={() => navigate("/login?role=doctor")}
-              >
-                Doctor Login →
-              </button>
-            </div>
+                <div style={s.portalHeader}>
+                  <div style={{ ...s.portalIconBase, ...p.iconStyle }}>{p.icon}</div>
+                  <span style={{ ...s.portalBadge, color: p.badgeColor }}>
+                    {p.badge}
+                  </span>
+                </div>
+                <h2 style={s.portalTitle}>{p.title}</h2>
+                <p style={s.portalDesc}>{p.desc}</p>
+                <button
+                  type="button"
+                  className={p.btnClass}
+                  style={p.btnStyle}
+                  onClick={p.onClick}
+                >
+                  {p.btnLabel}
+                </button>
+              </div>
+            ))}
           </div>
 
-          {/* Emergency & Quick Links */}
-          <div style={s.bottomBar}>
-            <Link to="/emergency" style={s.emergencyBtn}>
-              🚨 Emergency Patient Identification
+          {/* Account Prompt */}
+          <div style={s.bottomStrip}>
+            <span style={{ color: "#94a3b8", fontSize: "0.86rem" }}>
+              Need a Doctor or Admin account?
+            </span>
+            <Link to="/signup?role=doctor" style={s.stripLink}>
+              Register as Doctor
             </Link>
-            <div style={s.bottomLinks}>
-              <span style={{ color: "#94a3b8", fontSize: "0.84rem" }}>
-                Instant biometric lookup • No login required
-              </span>
-              <span style={{ color: "#475569" }}>•</span>
-              <Link to="/signup" style={s.signupLink}>
-                New Staff? Register Here
-              </Link>
-            </div>
+            <span style={{ color: "#475569" }}>•</span>
+            <Link to="/signup?role=admin" style={s.stripLink}>
+              Register as Admin
+            </Link>
+            <span style={{ color: "#475569" }}>•</span>
+            <Link to="/login" style={s.stripLink}>
+              Standard Sign In
+            </Link>
           </div>
-        </div>
+        </section>
 
-        {/* Feature Highlights */}
-        <div className="arogya-grid-3" style={s.featuresGrid}>
-          <div className="arogya-card" style={s.featureItem}>
-            <span style={s.featureIcon}>⚡</span>
-            <div>
-              <div style={s.featureTitle}>Priority OPD Queue</div>
-              <div style={s.featureSub}>Atomic daily tokens &amp; live status</div>
+        {/* 4-Step System Architecture Strip */}
+        <section className="arogya-grid-4" style={s.workflowGrid}>
+          {workflow.map((w) => (
+            <div key={w.step} className="arogya-card" style={s.workflowItem}>
+              <div style={s.stepNum}>{w.step}</div>
+              <div>
+                <div style={s.featureTitle}>{w.title}</div>
+                <div style={s.featureSub}>{w.desc}</div>
+              </div>
             </div>
-          </div>
-          <div className="arogya-card" style={s.featureItem}>
-            <span style={s.featureIcon}>🧬</span>
-            <div>
-              <div style={s.featureTitle}>Biometric Triage</div>
-              <div style={s.featureSub}>Sub-second fingerprint matching</div>
-            </div>
-          </div>
-          <div className="arogya-card" style={s.featureItem}>
-            <span style={s.featureIcon}>🔐</span>
-            <div>
-              <div style={s.featureTitle}>Role-Based Access</div>
-              <div style={s.featureSub}>Dedicated Admin &amp; Doctor portals</div>
-            </div>
-          </div>
-        </div>
+          ))}
+        </section>
+
+        {/* Minimal Footer */}
+        <footer style={s.footer}>
+          <span>🏥 Arogya OPD System • Role-Based Clinical &amp; Biometric Care</span>
+        </footer>
       </div>
     </div>
   );
@@ -144,16 +204,16 @@ const CoverPage = () => {
 const s = {
   page: {
     alignItems: "flex-start",
-    paddingTop: "28px",
+    paddingTop: "24px",
     paddingBottom: "36px",
   },
   wrapper: {
     width: "100%",
-    maxWidth: "960px",
+    maxWidth: "1020px",
     margin: "0 auto",
     display: "flex",
     flexDirection: "column",
-    gap: "20px",
+    gap: "18px",
   },
   topBar: {
     display: "flex",
@@ -161,7 +221,7 @@ const s = {
     justifyContent: "space-between",
     gap: "12px",
     flexWrap: "wrap",
-    padding: "4px 4px",
+    padding: "4px",
   },
   brandRow: {
     display: "flex",
@@ -193,28 +253,48 @@ const s = {
     display: "flex",
     alignItems: "center",
     gap: "10px",
+    flexWrap: "wrap",
+  },
+  emergPill: {
+    color: "#fca5a5",
+    textDecoration: "none",
+    fontSize: "0.84rem",
+    fontWeight: 700,
+    padding: "8px 14px",
+    borderRadius: "10px",
+    background: "rgba(239, 68, 68, 0.14)",
+    border: "1px solid rgba(239, 68, 68, 0.38)",
   },
   dashboardBtn: {
     display: "inline-flex",
     alignItems: "center",
     gap: "8px",
-    padding: "9px 16px",
+    padding: "8px 15px",
     borderRadius: "10px",
-    fontSize: "0.88rem",
+    fontSize: "0.86rem",
     fontWeight: 700,
+  },
+  ghostBtn: {
+    color: "#cbd5e1",
+    fontSize: "0.84rem",
+    fontWeight: 600,
+    padding: "8px 14px",
+    borderRadius: "10px",
+    background: "rgba(255,255,255,0.06)",
+    border: "1px solid rgba(148,163,184,0.22)",
   },
   outlineLink: {
     color: "#e2e8f0",
     textDecoration: "none",
-    fontSize: "0.86rem",
+    fontSize: "0.85rem",
     fontWeight: 600,
-    padding: "8px 16px",
+    padding: "8px 15px",
     borderRadius: "10px",
     background: "rgba(255,255,255,0.06)",
     border: "1px solid rgba(148,163,184,0.25)",
   },
   heroCard: {
-    padding: "36px 32px",
+    padding: "34px 30px",
     textAlign: "center",
   },
   statusPill: {
@@ -228,7 +308,7 @@ const s = {
     color: "#7dd3fc",
     fontSize: "0.78rem",
     fontWeight: 600,
-    marginBottom: "18px",
+    marginBottom: "16px",
   },
   heroTitle: {
     fontSize: "clamp(1.65rem, 3.2vw, 2.35rem)",
@@ -237,159 +317,180 @@ const s = {
     background: "linear-gradient(135deg, #f8fafc 0%, #7dd3fc 55%, #a5b4fc 100%)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
-    marginBottom: "12px",
+    marginBottom: "10px",
   },
   heroSubtitle: {
     color: "#94a3b8",
-    fontSize: "0.96rem",
-    maxWidth: "620px",
-    margin: "0 auto 28px",
+    fontSize: "0.95rem",
+    maxWidth: "650px",
+    margin: "0 auto 26px",
     lineHeight: 1.55,
   },
   portalGrid: {
-    gap: "18px",
+    gap: "16px",
     textAlign: "left",
-    marginBottom: "26px",
+    marginBottom: "22px",
   },
-  portalCardAdmin: {
-    background: "linear-gradient(155deg, rgba(14, 165, 233, 0.12), rgba(15, 23, 42, 0.72))",
+  portalBase: {
+    borderRadius: "18px",
+    padding: "22px",
+    display: "flex",
+    flexDirection: "column",
+  },
+  cardCyan: {
+    background: "linear-gradient(155deg, rgba(14, 165, 233, 0.13), rgba(15, 23, 42, 0.76))",
     border: "1px solid rgba(56, 189, 248, 0.3)",
-    borderRadius: "18px",
-    padding: "24px",
-    display: "flex",
-    flexDirection: "column",
   },
-  portalCardDoctor: {
-    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.11), rgba(15, 23, 42, 0.72))",
+  cardEmerald: {
+    background: "linear-gradient(155deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.76))",
     border: "1px solid rgba(52, 211, 153, 0.3)",
-    borderRadius: "18px",
-    padding: "24px",
-    display: "flex",
-    flexDirection: "column",
   },
-  portalIconAdmin: {
-    width: "48px",
-    height: "48px",
-    borderRadius: "14px",
+  cardIndigo: {
+    background: "linear-gradient(155deg, rgba(99, 102, 241, 0.13), rgba(15, 23, 42, 0.76))",
+    border: "1px solid rgba(129, 140, 248, 0.3)",
+  },
+  cardRose: {
+    background: "linear-gradient(155deg, rgba(239, 68, 68, 0.13), rgba(15, 23, 42, 0.76))",
+    border: "1px solid rgba(248, 113, 113, 0.34)",
+  },
+  portalHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    marginBottom: "12px",
+  },
+  portalIconBase: {
+    width: "44px",
+    height: "44px",
+    borderRadius: "12px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "1.4rem",
+  },
+  iconCyan: {
     background: "rgba(14, 165, 233, 0.18)",
     border: "1px solid rgba(56, 189, 248, 0.35)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: "1.5rem",
-    marginBottom: "14px",
   },
-  portalIconDoctor: {
-    width: "48px",
-    height: "48px",
-    borderRadius: "14px",
+  iconEmerald: {
     background: "rgba(16, 185, 129, 0.18)",
     border: "1px solid rgba(52, 211, 153, 0.35)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: "1.5rem",
-    marginBottom: "14px",
   },
-  portalBadgeAdmin: {
+  iconIndigo: {
+    background: "rgba(99, 102, 241, 0.2)",
+    border: "1px solid rgba(129, 140, 248, 0.35)",
+  },
+  iconRose: {
+    background: "rgba(239, 68, 68, 0.18)",
+    border: "1px solid rgba(248, 113, 113, 0.38)",
+  },
+  portalBadge: {
     fontSize: "0.7rem",
     fontWeight: 700,
     letterSpacing: "0.08em",
-    color: "#38bdf8",
-    marginBottom: "6px",
-  },
-  portalBadgeDoctor: {
-    fontSize: "0.7rem",
-    fontWeight: 700,
-    letterSpacing: "0.08em",
-    color: "#34d399",
-    marginBottom: "6px",
   },
   portalTitle: {
-    fontSize: "1.25rem",
+    fontSize: "1.2rem",
     fontWeight: 700,
     color: "#f8fafc",
-    marginBottom: "8px",
+    marginBottom: "6px",
   },
   portalDesc: {
-    fontSize: "0.88rem",
+    fontSize: "0.86rem",
     color: "#94a3b8",
     lineHeight: 1.5,
-    marginBottom: "20px",
+    marginBottom: "18px",
     flex: 1,
   },
   portalBtn: {
     width: "100%",
-    padding: "12px 16px",
+    padding: "11px 16px",
     borderRadius: "11px",
-    fontSize: "0.95rem",
+    fontSize: "0.92rem",
     fontWeight: 700,
   },
-  doctorBtn: {
+  btnEmerald: {
     width: "100%",
-    padding: "12px 16px",
+    padding: "11px 16px",
     borderRadius: "11px",
-    fontSize: "0.95rem",
+    fontSize: "0.92rem",
     fontWeight: 700,
     border: "none",
     color: "#fff",
     background: "linear-gradient(135deg, #10b981 0%, #0ea5e9 100%)",
-    boxShadow: "0 8px 24px rgba(16, 185, 129, 0.28)",
+    boxShadow: "0 8px 22px rgba(16, 185, 129, 0.26)",
   },
-  bottomBar: {
-    borderTop: "1px solid rgba(148, 163, 184, 0.15)",
-    paddingTop: "22px",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "12px",
-  },
-  emergencyBtn: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "8px",
-    background: "rgba(239, 68, 68, 0.14)",
-    border: "1px solid rgba(239, 68, 68, 0.45)",
-    color: "#fca5a5",
-    padding: "10px 20px",
+  btnIndigo: {
+    width: "100%",
+    padding: "11px 16px",
     borderRadius: "11px",
+    fontSize: "0.92rem",
     fontWeight: 700,
-    fontSize: "0.9rem",
-    textDecoration: "none",
+    border: "none",
+    color: "#fff",
+    background: "linear-gradient(135deg, #6366f1 0%, #3b82f6 100%)",
+    boxShadow: "0 8px 22px rgba(99, 102, 241, 0.28)",
   },
-  bottomLinks: {
+  btnRose: {
+    width: "100%",
+    padding: "11px 16px",
+    borderRadius: "11px",
+    fontSize: "0.92rem",
+    fontWeight: 700,
+    border: "none",
+    color: "#fff",
+    background: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
+    boxShadow: "0 8px 22px rgba(239, 68, 68, 0.28)",
+  },
+  bottomStrip: {
+    borderTop: "1px solid rgba(148, 163, 184, 0.15)",
+    paddingTop: "18px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     gap: "10px",
     flexWrap: "wrap",
   },
-  signupLink: {
+  stripLink: {
     color: "#38bdf8",
-    fontSize: "0.84rem",
+    fontSize: "0.85rem",
     fontWeight: 600,
     textDecoration: "none",
   },
-  featuresGrid: {
-    gap: "14px",
+  workflowGrid: {
+    gap: "12px",
   },
-  featureItem: {
-    padding: "16px 18px",
+  workflowItem: {
+    padding: "14px 16px",
     display: "flex",
     alignItems: "center",
     gap: "12px",
   },
-  featureIcon: {
-    fontSize: "1.35rem",
+  stepNum: {
+    fontSize: "0.82rem",
+    fontWeight: 800,
+    color: "#38bdf8",
+    background: "rgba(14, 165, 233, 0.14)",
+    border: "1px solid rgba(56, 189, 248, 0.28)",
+    borderRadius: "9px",
+    padding: "6px 9px",
+    flexShrink: 0,
   },
   featureTitle: {
-    fontSize: "0.9rem",
+    fontSize: "0.88rem",
     fontWeight: 700,
     color: "#f8fafc",
   },
   featureSub: {
-    fontSize: "0.78rem",
+    fontSize: "0.76rem",
     color: "#94a3b8",
+  },
+  footer: {
+    textAlign: "center",
+    color: "#64748b",
+    fontSize: "0.8rem",
+    paddingTop: "4px",
   },
 };
 

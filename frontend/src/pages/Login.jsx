@@ -8,8 +8,24 @@ const Login = () => {
   const [searchParams] = useSearchParams();
 
   const roleParam = (searchParams.get("role") || "").toLowerCase();
+  const nextParam = searchParams.get("next") || "";
+  const safeNextPaths = ["/admin", "/doctor", "/queue", "/register-patient"];
+
+  const getPostLoginPath = useCallback(
+    (userRole) => {
+      if (safeNextPaths.includes(nextParam)) {
+        if (nextParam === "/admin" && userRole !== "admin") return "/doctor";
+        return nextParam;
+      }
+      return userRole === "admin" ? "/admin" : "/doctor";
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nextParam]
+  );
+
   const isAdminPortal = roleParam === "admin";
   const isDoctorPortal = roleParam === "doctor";
+  const isReceptionPortal = roleParam === "reception";
 
   const portalMeta = isAdminPortal
     ? {
@@ -31,15 +47,25 @@ const Login = () => {
           switchTo: "/login?role=admin",
           accent: "#34d399",
         }
-      : {
-          icon: "🏥",
-          badge: "AROGYA PORTAL",
-          title: "Arogya",
-          subtitle: "Next-Gen Smart OPD Command System",
-          switchLabel: "Admin / Doctor Cover",
-          switchTo: "/",
-          accent: "#38bdf8",
-        };
+      : isReceptionPortal
+        ? {
+            icon: "📋",
+            badge: "OPD QUEUE DESK",
+            title: "Queue Staff Sign In",
+            subtitle: "Sign in to manage live OPD tokens & patient check-in",
+            switchLabel: "Switch to Doctor Login",
+            switchTo: "/login?role=doctor",
+            accent: "#a5b4fc",
+          }
+        : {
+            icon: "🏥",
+            badge: "AROGYA PORTAL",
+            title: "Arogya",
+            subtitle: "Next-Gen Smart OPD Command System",
+            switchLabel: "Admin / Doctor Cover",
+            switchTo: "/",
+            accent: "#38bdf8",
+          };
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +83,7 @@ const Login = () => {
     try {
       const data = await googleLogin(response.credential);
       if (data && data.token) {
-        navigate(data.role === "admin" ? "/admin" : "/doctor");
+        navigate(getPostLoginPath(data.role));
       } else {
         setError(data?.message || "Google sign-in failed.");
       }
@@ -66,7 +92,7 @@ const Login = () => {
     } finally {
       setLoading(false);
     }
-  }, [googleLogin, navigate]);
+  }, [googleLogin, navigate, getPostLoginPath]);
 
   useEffect(() => {
     /* global google */
@@ -109,7 +135,7 @@ const Login = () => {
     try {
       const response = await login(username, password);
       if (response && response.token) {
-        navigate(response.role === "admin" ? "/admin" : "/doctor");
+        navigate(getPostLoginPath(response.role));
       } else {
         setError(response.message || "Login failed. Please try again.");
       }
@@ -127,7 +153,7 @@ const Login = () => {
           <Link to="/" style={s.backLink}>
             ← Back to Home
           </Link>
-          {(isAdminPortal || isDoctorPortal) && (
+          {(isAdminPortal || isDoctorPortal || isReceptionPortal) && (
             <Link to={portalMeta.switchTo} style={s.switchLink}>
               {portalMeta.switchLabel}
             </Link>

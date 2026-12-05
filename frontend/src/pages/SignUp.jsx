@@ -1,22 +1,25 @@
 import React, { useState, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { registerUser } from "../services/authService";
 import { AuthContext } from "../context/AuthContext";
 
 const SignUp = () => {
   const navigate = useNavigate();
   const { setAuthSession } = useContext(AuthContext);
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get("role") === "admin" ? "admin" : "doctor";
 
   const [formData, setFormData] = useState({
     name: "",
     username: "",
     email: "",
-    role: "doctor",
-    department: "General Medicine",
+    role: initialRole,
+    department: initialRole === "admin" ? "OPD Reception" : "General Medicine",
     password: "",
     confirmPassword: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -69,6 +72,11 @@ const SignUp = () => {
   return (
     <div className="arogya-auth-page">
       <div className="arogya-auth-card" style={{ maxWidth: "480px" }}>
+        <div style={{ display: "flex", justifyContent: "flex-start", marginBottom: "12px" }}>
+          <Link to="/" style={s.backLink}>
+            ← Back to Home
+          </Link>
+        </div>
         <div style={s.logoBadge}>🏥</div>
         <h1 style={s.title}>Create Account</h1>
         <p style={s.subtitle}>Join Arogya — Smart OPD Command System</p>
@@ -148,15 +156,25 @@ const SignUp = () => {
           </div>
 
           <label style={s.label}>Password (min 6 characters) *</label>
-          <input
-            type="password"
-            name="password"
-            placeholder="Create password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-            style={s.input}
-          />
+          <div style={s.passwordWrap}>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Create password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              style={{ ...s.input, paddingRight: "42px" }}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              style={s.eyeBtn}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
 
           <label style={s.label}>Confirm Password *</label>
           <input
@@ -191,6 +209,33 @@ const SignUp = () => {
 };
 
 const s = {
+  backLink: {
+    color: "#94a3b8",
+    fontSize: "0.8rem",
+    fontWeight: 600,
+    textDecoration: "none",
+    padding: "5px 10px",
+    borderRadius: "8px",
+    background: "rgba(255,255,255,0.05)",
+    border: "1px solid rgba(148,163,184,0.16)",
+  },
+  passwordWrap: {
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+  },
+  eyeBtn: {
+    position: "absolute",
+    right: "10px",
+    background: "transparent",
+    border: "none",
+    color: "#94a3b8",
+    padding: "4px",
+    fontSize: "0.95rem",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   logoBadge: {
     width: "56px",
     height: "56px",
