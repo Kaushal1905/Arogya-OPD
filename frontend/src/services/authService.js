@@ -54,3 +54,40 @@ export const googleLoginUser = async (credential) => {
 
   return data;
 };
+
+const authHeaders = () => ({
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+});
+
+export const getProfile = async () => {
+  const response = await fetch(`${API_URL}/profile`, {
+    method: "GET",
+    headers: authHeaders(),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || data.error || "Failed to load profile");
+  return data;
+};
+
+export const updateProfile = async (profileData) => {
+  const response = await fetch(`${API_URL}/profile`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(profileData),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || data.error || "Failed to update profile");
+  return data;
+};
+
+export const changePassword = async (passwordData) => {
+  const response = await fetch(`${API_URL}/change-password`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(passwordData),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || data.error || "Failed to update password");
+  return data;
+};

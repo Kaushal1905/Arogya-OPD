@@ -10,6 +10,7 @@ import DoctorDashboard from "./pages/DoctorDashboard";
 import QueuePage from "./pages/QueuePage";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmergencyPage from "./pages/EmergencyPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/register-patient" element={<ProtectedRoute allowedRoles={["admin", "doctor"]}><RegisterPatient /></ProtectedRoute>} />
           <Route path="/doctor" element={<ProtectedRoute allowedRoles={["doctor", "admin"]}><DoctorDashboard /></ProtectedRoute>} />
           <Route path="/queue" element={<ProtectedRoute allowedRoles={["admin", "doctor"]}><QueuePage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute allowedRoles={["admin", "doctor"]}><ProfilePage /></ProtectedRoute>} />
           <Route path="/emergency" element={<EmergencyPage />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="*" element={<Navigate to="/" replace />} />

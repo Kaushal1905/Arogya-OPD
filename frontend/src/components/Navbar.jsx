@@ -125,11 +125,11 @@ const Navbar = () => {
             <Link to="/doctor" className={navClass("/doctor")}>Consultations</Link>
           )}
           <Link to="/emergency" style={styles.emergencyBtn}>🚨 Emergency</Link>
-          <span style={styles.userPill}>
+          <Link to="/profile" style={{ ...styles.userPill, textDecoration: "none" }} title="My Profile">
             <span className="arogya-live-dot" />
             <span>{user?.name}</span>
             <span style={styles.roleTag}>{user?.role}</span>
-          </span>
+          </Link>
           <button style={styles.btn} onClick={handleLogout}>Logout</button>
         </div>
 
@@ -161,6 +161,7 @@ const Navbar = () => {
             <Link to="/doctor" style={styles.mobileLink} onClick={closeMenu}>Consultations</Link>
           )}
           <Link to="/emergency" style={styles.emergencyBtn} onClick={closeMenu}>🚨 Emergency</Link>
+          <Link to="/profile" style={styles.mobileLink} onClick={closeMenu}>👤 My Profile</Link>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "8px" }}>
             <span style={styles.userPill}>
               <span className="arogya-live-dot" />
